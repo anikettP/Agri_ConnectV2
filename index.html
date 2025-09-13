@@ -1,0 +1,1826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agri-Connect</title>
+    <!-- Google Fonts for multi-language support -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+Paaji+2:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-light-green: #EAF4E1;
+            --bg-beige: #FFF8E7;
+            --header-footer-brown: #4A3228;
+            --accent-yellow: #FFD700;
+            --accent-green: #2C6B37;
+            --text-dark: #333;
+            --text-light: #fff;
+            --border-radius-card: 16px;
+            --border-radius-button: 25px;
+            --font-baloo: 'Baloo Paaji 2', sans-serif;
+            --font-poppins: 'Poppins', sans-serif;
+            --shadow-light: 0 4px 10px rgba(0, 0, 0, 0.08);
+            --shadow-medium: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        body {
+            font-family: var(--font-poppins);
+            color: var(--text-dark);
+            margin: 0;
+            padding-bottom: 70px;
+            padding-top: 60px; /* Space for fixed header */
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            background-image: linear-gradient(rgba(234, 244, 225, 0.7), rgba(248, 252, 213, 0.7)), url('https://placehold.co/1200x800/EAF4E1/2C6B37/FFF8E7?text=Blurred+Crop+Field');
+            background-size: cover;
+            background-attachment: fixed;
+            background-position: center;
+        }
+
+        /* --- General Layout & Animation --- */
+        .page-section {
+            display: none;
+            padding: 16px;
+            animation: fadeIn 0.5s ease-in-out;
+            flex-grow: 1;
+        }
+        .page-section.active {
+            display: flex;
+            flex-direction: column;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- New App Header --- */
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background-color: var(--header-footer-brown);
+            color: var(--text-light);
+            box-shadow: var(--shadow-light);
+            font-family: var(--font-poppins);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            background-image: linear-gradient(to right, rgba(44, 107, 55, 0.8), rgba(255, 215, 0, 0.3)), url('https://placehold.co/1200x800/2C6B37/FFD700/FFF8E7?text=Header+Crop+Field');
+            background-size: cover;
+            background-position: center;
+        }
+        .app-header h1 {
+            font-size: 1.5rem;
+            margin: 0;
+            font-weight: 700;
+        }
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .profile-btn-header {
+            font-size: 1.8rem;
+            color: var(--text-light);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .profile-btn-header:hover {
+            transform: scale(1.1);
+        }
+        .language-selector {
+            position: relative;
+            display: inline-block;
+        }
+        .language-selector select {
+            background-color: var(--accent-yellow);
+            color: var(--text-dark);
+            border: none;
+            border-radius: var(--border-radius-button);
+            padding: 8px 30px 8px 12px;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            cursor: pointer;
+            font-family: var(--font-poppins);
+            font-size: 0.9rem;
+        }
+        .language-selector::after {
+            content: '🌐';
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            pointer-events: none;
+            font-size: 1.2rem;
+            color: var(--text-dark);
+        }
+
+        /* --- Cards and Buttons --- */
+        .card {
+            background-color: rgba(255, 255, 255, 0.85); /* Semi-transparent white */
+            backdrop-filter: blur(5px);
+            border-radius: var(--border-radius-card);
+            padding: 20px;
+            box-shadow: var(--shadow-light);
+            margin-bottom: 16px;
+            font-family: var(--font-poppins);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .card h3 {
+            margin-top: 0;
+        }
+        .button, button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            padding: 15px;
+            border-radius: var(--border-radius-button);
+            font-size: 1.1rem;
+            cursor: pointer;
+            border: none;
+            font-family: var(--font-poppins);
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.15);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .button:hover, button:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-medium);
+        }
+        .button.primary {
+            background-color: var(--accent-green);
+            color: var(--text-light);
+            background-image: linear-gradient(to right, #4CAF50, #2C6B37);
+        }
+
+        /* --- Home Dashboard --- */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 16px;
+        }
+        .dashboard-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            background-color: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(5px);
+            border-radius: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .dashboard-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+        .dashboard-card .icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+        .dashboard-card .label {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+        .welcome-greeting {
+            font-family: var(--font-baloo);
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--accent-green);
+            margin: 0;
+            padding-top: 10px;
+            line-height: 1.2;
+        }
+
+        /* --- Chat Interface --- */
+        #chat-interface {
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+        .chat-area {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            overflow-y: auto;
+            padding: 10px;
+            margin-bottom: 20px;
+            background-color: rgba(255, 255, 255, 0.7);
+            border-radius: var(--border-radius-card);
+            box-shadow: inset 0 0 5px rgba(0,0,0,0.1);
+        }
+        .message-bubble {
+            max-width: 85%;
+            padding: 14px;
+            border-radius: 18px;
+            line-height: 1.4;
+        }
+        .farmer-query {
+            background-color: #E6F3DC;
+            color: var(--text-dark);
+            align-self: flex-end;
+            border-bottom-right-radius: 6px;
+        }
+        .ai-response {
+            background-color: #F8F4DF;
+            color: var(--text-dark);
+            align-self: flex-start;
+            border-bottom-left-radius: 6px;
+        }
+        .input-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background-color: #fff;
+            border-radius: var(--border-radius-button);
+            box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.05);
+            margin-top: auto;
+        }
+        .input-bar input[type="text"] {
+            flex-grow: 1;
+            padding: 12px;
+            border: none;
+            background-color: transparent;
+            font-size: 1rem;
+            outline: none;
+        }
+        .input-bar button {
+            background: none;
+            border: none;
+            padding: 8px;
+            cursor: pointer;
+            font-size: 1.5rem;
+            color: var(--accent-green);
+        }
+        .chat-timestamp {
+            font-size: 0.7rem;
+            color: #888;
+            margin-top: 4px;
+            display: block;
+        }
+        /* --- Other Sections --- */
+        .list-container {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .list-card {
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: var(--border-radius-card);
+            padding: 16px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        .trend-icon {
+            font-size: 1.2rem;
+            margin-left: 5px;
+        }
+        .rising { color: var(--accent-green); }
+        .falling { color: red; }
+        .profile-input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .profile-input-group label {
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+        .profile-input {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius-card);
+            font-size: 1rem;
+        }
+        /* --- Floating Chatbot Widget --- */
+        #chatbot-widget {
+            position: fixed;
+            bottom: 80px;
+            right: 20px;
+            z-index: 1000;
+        }
+        #chatbot-icon {
+            background-color: var(--accent-green);
+            color: white;
+            border-radius: var(--border-radius-button);
+            width: auto;
+            height: auto;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s;
+        }
+        #chatbot-icon:hover {
+            transform: scale(1.05);
+        }
+        #chatbot-box {
+            display: none;
+            width: 300px;
+            height: 400px;
+            background-color: #fff;
+            border-radius: var(--border-radius-card);
+            box-shadow: var(--shadow-medium);
+            position: absolute;
+            bottom: 70px;
+            right: 0;
+            flex-direction: column;
+            padding: 10px;
+        }
+        #chatbot-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        #chatbot-header h4 {
+            margin: 0;
+            font-weight: 600;
+        }
+        #chatbot-close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem; /* Minimized size */
+            cursor: pointer;
+            opacity: 0.6;
+            color: #333;
+        }
+        #chatbot-chat-area {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 10px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .chatbot-message-bubble {
+            padding: 10px;
+            border-radius: 12px;
+            max-width: 85%;
+        }
+        .chatbot-message-user {
+            background-color: #EAF4E1;
+            align-self: flex-end;
+        }
+        .chatbot-message-ai {
+            background-color: #F8F4E7;
+            align-self: flex-start;
+        }
+        #chatbot-input-container {
+            display: flex;
+            padding-top: 10px;
+            border-top: 1px solid #eee;
+        }
+        #chatbot-input {
+            flex-grow: 1;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            outline: none;
+        }
+        #chatbot-send-btn {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: var(--accent-green);
+        }
+        /* --- Bottom Navigation --- */
+        .bottom-nav {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: var(--header-footer-brown);
+            box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.1);
+            height: 60px;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.6);
+            cursor: pointer;
+            transition: color 0.2s;
+            font-family: var(--font-poppins);
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+        .nav-item.active {
+            color: var(--accent-yellow);
+        }
+        .nav-item .icon {
+            font-size: 1.8rem;
+            margin-bottom: 4px;
+        }
+        .splash-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-light-green);
+            z-index: 2000;
+        }
+        /* --- Profile Modal --- */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.4);
+            backdrop-filter: blur(4px);
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s;
+        }
+        .modal-content {
+            background-color: #fefefe;
+            margin: auto;
+            padding: 20px;
+            border-radius: var(--border-radius-card);
+            box-shadow: var(--shadow-medium);
+            max-width: 90%;
+            min-width: 300px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+        .close-btn {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            position: absolute;
+            top: 10px;
+            right: 20px;
+        }
+        .close-btn:hover, .close-btn:focus {
+            color: black;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        /* Media Queries for Desktop View */
+        @media (min-width: 768px) {
+            .bottom-nav {
+                display: none;
+            }
+            body {
+                padding-bottom: 0;
+                flex-direction: row;
+            }
+            .main-content-container {
+                flex-grow: 1;
+                padding-left: 80px; /* Minimized side panel width */
+                transition: padding-left 0.3s ease;
+                min-height: 100vh;
+                display: flex;
+                flex-direction: column;
+            }
+            .app-header {
+                padding: 12px 50px;
+            }
+            .app-header h1 {
+                margin: 0;
+            }
+            .left-nav-panel {
+                position: fixed;
+                top: 60px; /* Starts below the header */
+                left: 0;
+                height: calc(100vh - 60px); /* Adjusts height to fit below header */
+                width: 80px; /* Minimized width */
+                background-color: var(--header-footer-brown);
+                color: var(--text-light);
+                padding: 20px 0;
+                box-shadow: var(--shadow-medium);
+                display: flex;
+                flex-direction: column;
+                z-index: 1000;
+                box-sizing: border-box;
+                transition: width 0.3s ease;
+            }
+            .left-nav-panel:hover {
+                width: 250px; /* Expanded width on hover */
+            }
+            .left-nav-header {
+                font-size: 1.8rem;
+                font-weight: 700;
+                margin-bottom: 20px;
+                text-align: center;
+                opacity: 0;
+                transition: opacity 0.3s ease;
+            }
+            .left-nav-panel:hover .left-nav-header {
+                opacity: 1;
+            }
+            .left-nav-item {
+                display: flex;
+                align-items: center;
+                padding: 15px 20px;
+                margin-bottom: 10px;
+                border-radius: 10px;
+                cursor: pointer;
+                transition: background-color 0.2s, opacity 0.2s;
+                color: var(--text-light);
+                text-decoration: none;
+                opacity: 0.7;
+                white-space: nowrap;
+                overflow: hidden;
+            }
+            .left-nav-item:hover, .left-nav-item.active {
+                background-color: rgba(255, 255, 255, 0.1);
+                opacity: 1;
+            }
+            .left-nav-item .icon {
+                font-size: 1.4rem;
+                margin-right: 15px;
+            }
+            .left-nav-item span {
+                font-size: 1.1rem;
+                font-weight: 500;
+                opacity: 0;
+                transition: opacity 0.3s ease;
+            }
+            .left-nav-panel:hover .left-nav-item span {
+                opacity: 1;
+            }
+            .main-content-container .page-section {
+                 padding: 20px 50px;
+            }
+            .header-controls {
+                display: flex;
+            }
+            .language-selector {
+                position: static;
+                transform: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Splash Screen -->
+    <div id="splash" class="splash-screen active">
+        <img src="https://placehold.co/400x300/EAF4E1/5C4033?text=Agri-Connect" alt="Agri-Connect Logo">
+        <p style="font-size:1.2rem; font-family: var(--font-poppins);" data-i18n="splash_text">Loading Agri-Connect...</p>
+    </div>
+
+    <!-- Main App UI -->
+    <div id="main-app" style="display: none;">
+        
+        <!-- App Header (for both mobile and desktop) -->
+        <header class="app-header">
+            <h1 data-i18n="app_title">Agri-Connect</h1>
+            <div class="header-controls">
+                <div class="language-selector">
+                    <select id="lang-select"></select>
+                </div>
+                <a href="#" class="profile-btn-header" id="profile-btn" data-target="profile-modal">👤</a>
+            </div>
+        </header>
+
+        <!-- Left Navigation Panel for Desktop -->
+        <div id="left-nav-panel" class="left-nav-panel">
+            <div class="left-nav-header" data-i18n="app_title">Agri-Connect</div>
+            <a href="#" class="left-nav-item active" data-target="home-dashboard">
+                <span class="icon"></span>
+                <span data-i18n="home">Home</span>
+            </a>
+            <a href="#" class="left-nav-item" data-target="ask-question">
+                <span class="icon"></span>
+                <span data-i18n="ask">Ask a Query</span>
+            </a>
+            <a href="#" class="left-nav-item" data-target="weather-advisory">
+                <span class="icon"></span>
+                <span data-i18n="weather">Weather</span>
+            </a>
+            <a href="#" class="left-nav-item" data-target="pest-alerts">
+                <span class="icon"></span>
+                <span data-i18n="pest_alerts">Pest Alerts</span>
+            </a>
+            <a href="#" class="left-nav-item" data-target="market-prices">
+                <span class="icon"></span>
+                <span data-i18n="market_prices">Market Prices</span>
+            </a>
+            <a href="#" class="left-nav-item" data-target="govt-schemes">
+                <span class="icon"></span>
+                <span data-i18n="schemes">Schemes</span>
+            </a>
+            <a href="#" class="left-nav-item" data-target="community-section">
+                <span class="icon"></span>
+                <span data-i18n="community">Community</span>
+            </a>
+        </div>
+
+        <!-- Main Content Area -->
+        <div class="main-content-container">
+            <!-- 1. Home Dashboard Section -->
+            <div id="home-dashboard" class="page-section active">
+                <div class="card" style="text-align: center;">
+                    <h2 class="welcome-greeting" data-i18n="welcome_greeting"></h2>
+                    <p data-i18n="home_subtitle"></p>
+                    <div style="display: flex; justify-content: center; gap: 10px; margin-top: 20px;">
+                        <button class="button primary" data-target="ask-question" style="width: auto;">Ask a Question</button>
+                        <button class="button" data-target="weather-advisory" style="width: auto; background-color: #f0f0f0; color: #333;">Weather Updates</button>
+                    </div>
+                </div>
+
+                <!-- New Alert Notification Section -->
+                <div class="card" style="background-color: rgba(255, 240, 220, 0.9); border-left: 5px solid #E69138;">
+                    <h3 style="color: #E69138; display: flex; align-items: center;"><span style="font-size: 1.5rem; margin-right: 10px;">⚠️</span><span data-i18n="alert_title">Important Alert</span></h3>
+                    <p data-i18n="alert_message">Heavy rainfall is predicted for your district tomorrow. Ensure your crops are protected and postpone any fertilizer applications.</p>
+                </div>
+
+                <!-- New Expert Advice Section -->
+                <div class="card">
+                    <h3>Expert Advice</h3>
+                    <p style="margin-top: 0; font-style: italic; opacity: 0.8;">From Dr. Priya Sharma, Senior Agri-Scientist</p>
+                    <div class="list-container">
+                        <div class="list-card">
+                            <p><strong>Soil Health:</strong> Regularly test your soil to ensure optimal pH balance for your specific crops. Healthy soil leads to higher yields.</p>
+                        </div>
+                        <div class="list-card">
+                            <p><strong>Smart Irrigation:</strong> Implement drip irrigation to conserve water and deliver it directly to the plant roots, reducing waste.</p>
+                        </div>
+                        <div class="list-card">
+                            <p><strong>Pest Management:</strong> Use integrated pest management techniques. This includes using natural predators and regular field monitoring to prevent major outbreaks.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Ask a Question Section -->
+            <div id="ask-question" class="page-section">
+                <div id="chat-interface">
+                    <h2 style="font-family: var(--font-poppins); margin-top: 0;" data-i18n="ask_question_title"></h2>
+                    <div class="chat-area" id="chat-area">
+                        <!-- Chat bubbles will be appended here -->
+                    </div>
+                    <div class="input-bar">
+                        <input type="text" id="chat-input" data-i18n-placeholder="chat_placeholder" placeholder="Type your query...">
+                        <button id="mic-btn">Microphone</button>
+                        <button id="image-btn">Image</button>
+                        <button id="send-btn">Send</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Weather Advisory Section -->
+            <div id="weather-advisory" class="page-section">
+                <h2 style="font-family: var(--font-poppins); margin-top: 0;" data-i18n="weather_title"></h2>
+                <div class="card" id="weather-location-input">
+                    <p data-i18n="weather_ask_location">Please enter your location to get weather updates.</p>
+                    <input type="text" id="location-input" class="profile-input" placeholder="e.g., Patna, Bihar">
+                    <button id="get-weather-btn" class="button primary" style="margin-top: 10px;" data-i18n="get_weather_btn">Get Weather</button>
+                </div>
+                <div class="card" id="weather-location-display" style="display: none;">
+                    <p style="margin: 0; font-family: var(--font-poppins);"><strong id="weather-location"></strong></p>
+                    <div class="list-container" id="weather-container">
+                        <!-- Weather cards will be generated here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. Market Prices Section -->
+            <div id="market-prices" class="page-section">
+                <h2 style="font-family: var(--font-poppins); margin-top: 0;" data-i18n="market_prices_title"></h2>
+                <div id="market-main-view">
+                    <div class="card">
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th data-i18n="crop"></th>
+                                        <th data-i18n="price"></th>
+                                        <th data-i18n="trend"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="market-prices-table">
+                                    <!-- Market prices will be generated here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div id="market-detail-view" style="display:none;">
+                    <button class="button" id="back-to-market-list" style="margin-bottom: 10px; background-color: #f0f0f0; color: #333;">← Back to All Crops</button>
+                    <div class="card">
+                        <h3 id="market-detail-title"></h3>
+                        <div style="display: flex; justify-content: space-around; margin-bottom: 10px;">
+                            <button class="time-frame-btn active" data-timeframe="day" data-i18n="day_trend">Day</button>
+                            <button class="time-frame-btn" data-timeframe="month" data-i18n="month_trend">Month</button>
+                            <button class="time-frame-btn" data-timeframe="year" data-i18n="year_trend">Year</button>
+                        </div>
+                        <canvas id="price-trend-graph" style="width:100%; height:200px; margin-top:10px;"></canvas>
+                    </div>
+                    <div class="card" id="expert-suggestions-card">
+                        <h3 data-i18n="expert_suggestions_title"></h3>
+                        <p id="market-expert-advice"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. Pest Alerts Section -->
+            <div id="pest-alerts" class="page-section">
+                <h2 style="font-family: var(--font-poppins); margin-top: 0;" data-i18n="pest_alerts_title"></h2>
+                <div class="card">
+                    <p style="text-align: center; font-family: var(--font-poppins);" data-i18n="upload_image_prompt">Upload a photo of your crop to check for pests.</p>
+                    <input type="file" id="pest-image-input" accept="image/*" style="display: none;">
+                    <button class="button primary" onclick="document.getElementById('pest-image-input').click();" data-i18n="upload_image_btn">Upload Image</button>
+                </div>
+                <div class="list-container" id="pest-alerts-container">
+                    <!-- Pest alert cards will be generated here -->
+                </div>
+            </div>
+
+            <!-- 6. Government Schemes Section -->
+            <div id="govt-schemes" class="page-section">
+                <h2 style="font-family: var(--font-poppins); margin-top: 0;" data-i18n="govt_schemes_title"></h2>
+                <div class="card">
+                    <div class="list-container" id="govt-schemes-container">
+                        <!-- Scheme cards will be generated here -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 7. Community Section -->
+            <div id="community-section" class="page-section">
+                <h2 style="font-family: var(--font-poppins); margin-top: 0;" data-i18n="community_title">Community</h2>
+                <div class="card" style="text-align: center;">
+                    <button class="button primary" id="ask-community-btn" data-i18n="community_ask_btn">Ask a Question</button>
+                </div>
+                <div class="list-container" id="community-queries-container">
+                    <!-- Community queries will be generated here -->
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div style="background-color: var(--header-footer-brown); color: var(--text-light); text-align: center; padding: 12px; font-size: 0.8rem; margin-top: auto;">
+                <p>&copy; 2024 Agri-Connect. All rights reserved.</p>
+            </div>
+        </div>
+
+        <!-- Floating Chatbot Widget -->
+        <div id="chatbot-widget">
+            <div id="chatbot-icon">AI Chat</div>
+            <div id="chatbot-box">
+                <div id="chatbot-header">
+                    <h4 data-i18n="chatbot_title">AI Assistant</h4>
+                    <select id="chatbot-lang-select"></select>
+                    <button id="chatbot-close-btn">✖</button>
+                </div>
+                <div id="chatbot-chat-area">
+                    <div class="chatbot-message-bubble chatbot-message-ai" data-i18n="chatbot_initial_message">Hello! How can I help you?</div>
+                </div>
+                <div id="chatbot-input-container">
+                    <input type="text" id="chatbot-input" data-i18n-placeholder="chat_placeholder">
+                    <button id="chatbot-send-btn">⬆️</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Ask Community Modal -->
+        <div id="ask-community-modal" class="modal">
+            <div class="modal-content">
+                <span class="close-btn">&times;</span>
+                <div class="card">
+                    <h3 data-i18n="community_ask_btn"></h3>
+                    <div class="profile-input-group">
+                        <label for="community-query-input" data-i18n="community_query_label">Your Question:</label>
+                        <textarea id="community-query-input" class="profile-input" rows="4"></textarea>
+                    </div>
+                    <button id="submit-community-btn" class="button primary" data-i18n="community_submit_btn" style="margin-top: 20px;">Submit Query</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Modal -->
+        <div id="profile-modal" class="modal">
+            <div class="modal-content">
+                <span class="close-btn">&times;</span>
+                <div class="card" style="text-align: center;">
+                    <img src="https://placehold.co/100x100/FFF8E7/5C4033?text=👤" alt="Farmer Profile" style="border-radius: 50%; margin-bottom: 10px;">
+                    <h3 id="profile-display-name" data-i18n="profile_name"></h3>
+                    <p id="profile-display-crops" data-i18n="profile_crops" style="opacity: 0.8;"></p>
+                    <p id="profile-display-lang" data-i18n="profile_language" style="opacity: 0.8;"></p>
+                </div>
+                <div class="card">
+                    <h3 data-i18n="edit_profile_title"></h3>
+                    <div class="profile-input-group">
+                        <label for="profile-name-input" data-i18n="profile_name_label"></label>
+                        <input type="text" id="profile-name-input" class="profile-input">
+                        <label for="profile-crop-input" data-i18n="profile_crop_label"></label>
+                        <input type="text" id="profile-crop-input" class="profile-input">
+                    </div>
+                    <button id="save-profile-btn" class="button primary" data-i18n="save_profile_btn" style="margin-top: 20px;">Save Details</button>
+                </div>
+                <div class="card">
+                    <h3 style="margin-top: 0;" data-i18n="query_history_title"></h3>
+                    <div id="query-history-container" class="list-container">
+                        <!-- Query history will be dynamically added here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation Bar for mobile view -->
+        <div class="bottom-nav">
+            <a href="#" class="nav-item active" data-target="home-dashboard">
+                <span class="icon"></span>
+                <span data-i18n="home"></span>
+            </a>
+            <a href="#" class="nav-item" data-target="ask-question">
+                <span class="icon"></span>
+                <span data-i18n="ask"></span>
+            </a>
+            <a href="#" class="nav-item" data-target="weather-advisory">
+                <span class="icon"></span>
+                <span data-i18n="weather"></span>
+            </a>
+            <a href="#" class="nav-item" id="profile-btn-mobile" data-target="profile-modal">
+                <span class="icon"></span>
+                <span data-i18n="profile"></span>
+            </a>
+            <a href="#" class="nav-item" data-target="community-section">
+                <span class="icon"></span>
+                <span data-i18n="community"></span>
+            </a>
+        </div>
+        
+    </div>
+
+    <script>
+        const translations = {
+            en: {
+                splash_text: "Loading Agri-Connect...",
+                app_title: "Agri-Connect",
+                welcome_greeting: "Hello, Guest! Welcome to Agri-Connect.",
+                home_subtitle: "Your personal AI assistant for smarter farming. Get expert advice, weather forecasts, and market prices in your language.",
+                ask_question: "Ask a Question",
+                weather_updates: "Weather Updates",
+                market_prices: "Market Prices",
+                pest_alerts: "Pest Alerts",
+                govt_schemes: "Govt. Schemes",
+                ask_question_title: "Ask a Question",
+                chat_placeholder: "Type or say your question...",
+                weather_title: "Weather Advisory",
+                weather_ask_location: "Please enter your location to get weather updates.",
+                get_weather_btn: "Get Weather",
+                crop: "Crop",
+                price: "Price (₹/kg)",
+                trend: "Trend",
+                market_prices_title: "Market Prices",
+                pest_alerts_title: "Pest Alerts",
+                upload_image_prompt: "Upload a photo of your crop to check for pests.",
+                upload_image_btn: "Upload Image",
+                govt_schemes_title: "Government Schemes",
+                home: "Home",
+                ask: "Ask",
+                weather: "Weather",
+                schemes: "Schemes",
+                profile: "Profile",
+                chatbot_title: "AI Assistant",
+                chatbot_initial_message: "Hello! How can I help you?",
+                alert_title: "Important Alert",
+                alert_message: "Heavy rainfall is predicted for your district tomorrow. Ensure your crops are protected and postpone any fertilizer applications.",
+                // Mocked content for screens
+                weather_today_title: "Today:",
+                weather_today_desc: "Heavy Rain – 'The fields are too wet for spraying today. Delay your pesticides.'",
+                weather_tomorrow_title: "Tomorrow:",
+                weather_tomorrow_desc: "Sunny – 'Perfect conditions for fertilizing your crops.'",
+                pest_detected_title: "Leaf Spot Detected in Banana",
+                pest_detected_severity: "Severity: Medium",
+                pest_detected_advice: "Advice: 'Apply a fungicide like Mancozeb. For an organic option, a neem oil spray can also work.'",
+                scheme1_title: "Fertilizer Subsidy Scheme",
+                scheme1_details: "Eligibility: All farmers. How to Apply: 'Visit your local Agricultural Office to register. You'll need your Aadhaar card and land documents.'",
+                scheme2_title: "Paddy Crop Insurance",
+                scheme2_details: "Eligibility: 'For farmers growing paddy. How to Apply: Apply through the official government website before the deadline.'",
+                profile_name: "Farmer Name: ",
+                profile_crops: "Main Crop: ",
+                profile_language: "Preferred Language: ",
+                query_history_title: "Your Past Queries",
+                edit_profile_title: "Edit Profile",
+                profile_name_label: "Your Name:",
+                profile_crop_label: "Your Main Crop:",
+                save_profile_btn: "Save Details",
+                // Market Trend Details
+                day_trend: "Day",
+                month_trend: "Month",
+                year_trend: "Year",
+                expert_suggestions_title: "Expert Suggestions",
+                banana_advice_up: "Banana prices are trending upwards. Consider selling a portion of your stock now to capitalize on the current market.",
+                banana_advice_down: "Banana prices are in a downward trend. It is advisable to store your harvest if possible and wait for a more favorable market condition.",
+                paddy_advice_up: "Paddy prices are trending upwards. Consider selling a portion of your stock now to capitalize on the current market.",
+                paddy_advice_down: "Paddy prices are in a downward trend. It is advisable to store your harvest if possible and wait for a more favorable market condition.",
+                chilli_advice_up: "Chilli prices are showing a positive trend. Monitor the market closely and sell your produce to maximize your profits.",
+                chilli_advice_down: "Chilli prices are in a downward trend. It is advisable to store your harvest if possible and wait for a more favorable market condition.",
+                mango_advice_up: "Mango prices are trending upwards. Consider selling your ripe produce now to get the best price.",
+                mango_advice_down: "Mango prices are in a downward trend. Focus on quality to fetch a better price or consider converting to processed products.",
+                onion_advice_up: "Onion prices are trending upwards. Sell your harvest now to get the maximum return on investment.",
+                onion_advice_down: "Onion prices are in a downward trend. Focus on proper storage to minimize spoilage and wait for a price recovery.",
+                // Community
+                community: "Community",
+                community_title: "Community Forum",
+                community_ask_btn: "Ask a Question",
+                community_query_label: "Your Question:",
+                community_submit_btn: "Submit Query",
+                community_responses: "Responses",
+                community_posted_by: "Posted by",
+                community_no_queries: "No community queries yet. Be the first to ask a question!",
+                like: "Like",
+                reply: "Reply",
+            },
+            hi: {
+                splash_text: "एग्री-कनेक्ट लोड हो रहा है...",
+                app_title: "एग्री-कनेक्ट",
+                welcome_greeting: "नमस्ते किसान! एग्री-कनेक्ट में आपका स्वागत है।",
+                home_subtitle: "स्मार्ट खेती के लिए आपका व्यक्तिगत एआई सहायक। अपनी भाषा में विशेषज्ञ सलाह, मौसम पूर्वानुमान और बाजार भाव प्राप्त करें।",
+                ask_question: "सवाल पूछें",
+                weather_updates: "मौसम अपडेट",
+                market_prices: "बाजार भाव",
+                pest_alerts: "कीट अलर्ट",
+                govt_schemes: "सरकारी योजनाएं",
+                ask_question_title: "सवाल पूछें",
+                chat_placeholder: "अपना सवाल लिखें या बोलें...",
+                weather_title: "मौसम सलाह",
+                weather_ask_location: "मौसम अपडेट पाने के लिए कृपया अपना स्थान दर्ज करें।",
+                get_weather_btn: "मौसम पाएं",
+                crop: "फसल",
+                price: "कीमत (₹/किलो)",
+                trend: "रुझान",
+                market_prices_title: "बाजार भाव",
+                pest_alerts_title: "कीट अलर्ट",
+                upload_image_prompt: "कीटों की जांच के लिए अपनी फसल की एक फोटो अपलोड करें।",
+                upload_image_btn: "इमेज अपलोड करें",
+                govt_schemes_title: "सरकारी योजनाएं",
+                home: "होम",
+                ask: "पूछें",
+                weather: "मौसम",
+                schemes: "योजनाएं",
+                profile: "प्रोफ़ाइल",
+                chatbot_title: "एआई सहायक",
+                chatbot_initial_message: "नमस्ते! मैं आपकी क्या मदद कर सकता हूँ?",
+                alert_title: "महत्वपूर्ण अलर्ट",
+                alert_message: "आपके जिले में कल भारी बारिश का अनुमान है। सुनिश्चित करें कि आपकी फसलें सुरक्षित हैं और कीटनाशकों का उपयोग स्थगित करें।",
+                // Mocked content for screens
+                weather_today_title: "आज:",
+                weather_today_desc: "भारी बारिश - 'खेतों में आज छिड़काव के लिए बहुत गीला है। अपने कीटनाशकों का उपयोग कल तक टाल दें।'",
+                weather_tomorrow_title: "कल:",
+                weather_tomorrow_desc: "धूप - 'अपनी फसलों को खाद देने के लिए उत्तम मौसम।'",
+                pest_detected_title: "केले में पत्ती धब्बे का पता चला",
+                pest_detected_severity: "गंभीरता: मध्यम",
+                pest_detected_advice: "सलाह: 'मैनकोजेब जैसा फफूंदनाशक लगाएं। जैविक विकल्प के लिए, नीम तेल का छिड़काव भी काम कर सकता है।'",
+                scheme1_title: "उर्वरक सब्सिडी योजना",
+                scheme1_details: "पात्रता: सभी किसान। आवेदन कैसे करें: 'पंजीकरण के लिए अपने स्थानीय कृषि कार्यालय में जाएं। आपको अपना आधार कार्ड और भूमि दस्तावेज चाहिए।'",
+                scheme2_title: "धान फसल बीमा",
+                scheme2_details: "पात्रता: 'धान उगाने वाले किसानों के लिए। आवेदन कैसे करें: समय सीमा से पहले आधिकारिक सरकारी वेबसाइट के माध्यम से आवेदन करें।'",
+                profile_name: "किसान का नाम: ",
+                profile_crops: "मुख्य फसल: ",
+                profile_language: "पसंदीदा भाषा: ",
+                query_history_title: "आपका प्रश्न इतिहास",
+                edit_profile_title: "प्रोफ़ाइल संपादित करें",
+                profile_name_label: "आपका नाम:",
+                profile_crop_label: "आपकी मुख्य फसल:",
+                save_profile_btn: "विवरण सहेजें",
+                // Market Trend Details
+                day_trend: "दिन",
+                month_trend: "महीना",
+                year_trend: "साल",
+                expert_suggestions_title: "विशेषज्ञ सुझाव",
+                banana_advice_up: "केले की कीमतें बढ़ रही हैं। वर्तमान बाजार का लाभ उठाने के लिए अपनी फसल का कुछ हिस्सा बेचने पर विचार करें।",
+                banana_advice_down: "केले की कीमतें फिलहाल नीचे की ओर हैं। यदि संभव हो तो अपनी फसल का भंडारण करें और अधिक अनुकूल बाजार की स्थिति की प्रतीक्षा करें।",
+                paddy_advice_up: "धान की कीमतें बढ़ रही हैं। वर्तमान बाजार का लाभ उठाने के लिए अपनी फसल का कुछ हिस्सा बेचने पर विचार करें।",
+                paddy_advice_down: "धान की कीमतें फिलहाल नीचे की ओर हैं। यदि संभव हो तो अपनी फसल का भंडारण करें और अधिक अनुकूल बाजार की स्थिति की प्रतीक्षा करें।",
+                chilli_advice_up: "मिर्च की कीमतें सकारात्मक रुझान दिखा रही हैं। अपने मुनाफे को अधिकतम करने के लिए बाजार पर कड़ी नजर रखें और अपनी फसल बेचें।",
+                chilli_advice_down: "मिर्च की कीमतें फिलहाल नीचे की ओर हैं। यदि संभव हो तो अपनी फसल का भंडारण करें और अधिक अनुकूल बाजार की स्थिति की प्रतीक्षा करें।",
+                mango_advice_up: "आम की कीमतें बढ़ रही हैं। सबसे अच्छा दाम पाने के लिए अपनी फसल तुरंत बेचने पर विचार करें।",
+                mango_advice_down: "आम की कीमतें फिलहाल नीचे की ओर हैं। अधिक दाम पाने के लिए अपनी फसल को संरक्षित करने या मूल्य वर्धित उत्पादों में बदलने पर विचार करें।",
+                onion_advice_up: "प्याज की कीमतें बढ़ रही हैं। अधिकतम लाभ पाने के लिए अपनी फसल अभी बेच दें।",
+                onion_advice_down: "प्याज की कीमतें फिलहाल नीचे की ओर हैं। खराब होने से बचाने के लिए उचित भंडारण पर ध्यान दें और कीमत बढ़ने का इंतजार करें।",
+                // Community
+                community: "समुदाय",
+                community_title: "समुदाय फ़ोरम",
+                community_ask_btn: "सवाल पूछें",
+                community_query_label: "आपका सवाल:",
+                community_submit_btn: "सवाल जमा करें",
+                community_responses: "जवाब",
+                community_posted_by: "द्वारा पोस्ट किया गया",
+                community_no_queries: "अभी तक कोई सामुदायिक सवाल नहीं है। पहले सवाल पूछने वाले बनें!",
+                like: "पसंद",
+                reply: "जवाब",
+            },
+            ml: {
+                splash_text: "അഗ്രി-കണക്ട് ലോഡ് ചെയ്യുന്നു...",
+                app_title: "അഗ്രി-കണക്ട്",
+                welcome_greeting: "നമസ്കാരം കർഷകനേ! അഗ്രി-കണക്ട്-ലേക്ക് സ്വാഗതം.",
+                home_subtitle: "സ്മാർട്ട് കൃഷിക്കായുള്ള നിങ്ങളുടെ വ്യക്തിഗത എഐ അസിസ്റ്റന്റ്. നിങ്ങളുടെ ഭാഷയിൽ വിദഗ്ദ്ധോപദേശം, കാലാവസ്ഥാ പ്രവചനങ്ങൾ, മാർക്കറ്റ് വിലകൾ എന്നിവ നേടുക.",
+                ask_question: "ചോദ്യം ചോദിക്കുക",
+                weather_updates: "കാലാവസ്ഥാ അപ്‌ഡേറ്റുകൾ",
+                market_prices: "മാർക്കറ്റ് വിലകൾ",
+                pest_alerts: "കീടങ്ങൾക്കുള്ള മുന്നറിയിപ്പുകൾ",
+                govt_schemes: "സർക്കാർ പദ്ധതികൾ",
+                ask_question_title: "ചോദ്യം ചോദിക്കുക",
+                chat_placeholder: "നിങ്ങളുടെ ചോദ്യം ടൈപ്പ് ചെയ്യുക അല്ലെങ്കിൽ പറയുക...",
+                weather_title: "കാലാവസ്ഥാ ഉപദേശം",
+                weather_ask_location: "കാലാവസ്ഥാ അപ്‌ഡേറ്റുകൾ ലഭിക്കുന്നതിന് നിങ്ങളുടെ സ്ഥലം രേഖപ്പെടുത്തുക.",
+                get_weather_btn: "കാലാവസ്ഥ നേടുക",
+                crop: "വിള",
+                price: "വില (₹/കിലോ)",
+                trend: "പ്രവണത",
+                market_prices_title: "മാർക്കറ്റ് വിലകൾ",
+                pest_alerts_title: "കീടങ്ങൾക്കുള്ള മുന്നറിയിപ്പുകൾ",
+                upload_image_prompt: "കീടങ്ങളെ പരിശോധിക്കാൻ നിങ്ങളുടെ വിളയുടെ ഒരു ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുക.",
+                upload_image_btn: "ചിത്രം അപ്‌ലോഡ് ചെയ്യുക",
+                govt_schemes_title: "സർക്കാർ പദ്ധതികൾ",
+                home: "ഹോം",
+                ask: "ചോദിക്കുക",
+                weather: "കാലാവസ്ഥ",
+                schemes: "പദ്ധതികൾ",
+                profile: "പ്രൊഫൈൽ",
+                chatbot_title: "എഐ അസിസ്റ്റന്റ്",
+                chatbot_initial_message: "നമസ്കാരം! ഞാൻ നിങ്ങളെ എങ്ങനെ സഹായിക്കും?",
+                alert_title: "പ്രധാനപ്പെട്ട മുന്നറിയിപ്പ്",
+                alert_message: "നിങ്ങളുടെ ജില്ലയിൽ നാളെ കനത്ത മഴയ്ക്ക് സാധ്യതയുണ്ട്. വിളകൾ സംരക്ഷിച്ചിട്ടുണ്ടെന്ന് ഉറപ്പാക്കുക, കീടനാശിനികൾ തളിക്കുന്നത് മാറ്റിവയ്ക്കുക.",
+                // Mocked content for screens
+                weather_today_title: "ഇന്ന്:",
+                weather_today_desc: "കനത്ത മഴ - 'ഇന്ന് വയലുകൾ നനഞ്ഞതിനാൽ തളിക്കുന്നത് ഒഴിവാക്കുക. കീടനാശിനി തളിക്കുന്നത് നാളത്തേക്ക് മാറ്റിവെക്കുക.'",
+                weather_tomorrow_title: "നാളെ:",
+                weather_tomorrow_desc: "വെയിൽ - 'വളം പ്രയോഗിക്കാൻ അനുയോജ്യമായ കാലാവസ്ഥ.'",
+                pest_detected_title: "വാഴയിൽ ഇലപ്പുള്ളി രോഗം കണ്ടെത്തി",
+                pest_detected_severity: "തീവ്രത: ഇടത്തരം",
+                pest_detected_advice: "ഉപദേശം: 'മാങ്കോസെബ് പോലുള്ള കുമിൾനാശിനി പ്രയോഗിക്കുക. ജൈവ രീതിയിൽ വേപ്പെണ്ണ തളിക്കുന്നതും ഫലപ്രദമാണ്.'",
+                scheme1_title: "വളത്തിന് സബ്സിഡി",
+                scheme1_details: "യോഗ്യത: എല്ലാ കർഷകർക്കും. എങ്ങനെ അപേക്ഷിക്കാം: 'രജിസ്റ്റർ ചെയ്യാൻ അടുത്തുള്ള കൃഷിഭവനിൽ പോവുക. ആധാർ കാർഡും ഭൂമി രേഖകളും കരുതുക.'",
+                scheme2_title: "നെൽകൃഷി ഇൻഷുറൻസ്",
+                scheme2_details: "യോഗ്യത: 'നെല്ല് കൃഷി ചെയ്യുന്ന കർഷകർക്ക്. എങ്ങനെ അപേക്ഷിക്കാം: സമയപരിധിക്കുള്ളിൽ സർക്കാർ വെബ്സൈറ്റ് വഴി അപേക്ഷിക്കുക.'",
+                profile_name: "കർഷകന്റെ പേര്: ",
+                profile_crops: "പ്രധാന വിള: ",
+                profile_language: "തിരഞ്ഞെടുത്ത ഭാഷ: ",
+                query_history_title: "നിങ്ങളുടെ ചോദ്യ ചരിത്രം",
+                edit_profile_title: "പ്രൊഫൈൽ എഡിറ്റുചെയ്യുക",
+                profile_name_label: "നിങ്ങളുടെ പേര്:",
+                profile_crop_label: "നിങ്ങളുടെ പ്രധാന വിള:",
+                save_profile_btn: "വിവരങ്ങൾ സംരക്ഷിക്കുക",
+                // Market Trend Details
+                day_trend: "ദിവസം",
+                month_trend: "മാസം",
+                year_trend: "വർഷം",
+                expert_suggestions_title: "വിദഗ്ദ്ധോപദേശങ്ങൾ",
+                banana_advice_up: "വാഴപ്പഴത്തിന്റെ വില വർധിച്ചുവരികയാണ്. നിലവിലെ വിപണി മുതലെടുക്കാൻ നിങ്ങളുടെ സ്റ്റോക്കിന്റെ ഒരു ഭാഗം ഇപ്പോൾ വിൽക്കുന്നത് പരിഗണിക്കാവുന്നതാണ്.",
+                banana_advice_down: "വാഴപ്പഴത്തിന്റെ വിലയിൽ ഇപ്പോൾ താഴോട്ടുള്ള പ്രവണത കാണിക്കുന്നു. സാധിക്കുമെങ്കിൽ നിങ്ങളുടെ വിളവ് സൂക്ഷിച്ചുവെച്ച് കൂടുതൽ അനുകൂലമായ വിപണി സാഹചര്യത്തിനായി കാത്തിരിക്കുന്നത് നല്ലതാണ്.",
+                paddy_advice_up: "നെല്ലിന്റെ വില വർധിച്ചുവരികയാണ്. നിലവിലെ വിപണി മുതലെടുക്കാൻ നിങ്ങളുടെ സ്റ്റോക്കിന്റെ ഒരു ഭാഗം ഇപ്പോൾ വിൽക്കുന്നത് പരിഗണിക്കാവുന്നതാണ്.",
+                paddy_advice_down: "നെല്ലിന്റെ വിലയിൽ ഇപ്പോൾ താഴോട്ടുള്ള പ്രവണത കാണിക്കുന്നു. സാധിക്കുമെങ്കിൽ നിങ്ങളുടെ വിളവ് സൂക്ഷിച്ചുവെച്ച് കൂടുതൽ അനുകൂലമായ വിപണി സാഹചര്യത്തിനായി കാത്തിരിക്കുന്നത് നല്ലതാണ്.",
+                chilli_advice_up: "മുളകിന്റെ വിലയിൽ ഒരു നല്ല പ്രവണത കാണിക്കുന്നു. നിങ്ങളുടെ ലാഭം വർദ്ധിപ്പിക്കാൻ വിപണി സൂക്ഷ്മമായി നിരീക്ഷിക്കുകയും ഉൽപ്പന്നങ്ങൾ വിൽക്കുകയും ചെയ്യുക.",
+                chilli_advice_down: "മുളകിന്റെ വിലയിൽ ഇപ്പോൾ താഴോട്ടുള്ള പ്രവണത കാണിക്കുന്നു. സാധിക്കുമെങ്കിൽ നിങ്ങളുടെ വിളവ് സൂക്ഷിച്ചുവെച്ച് കൂടുതൽ അനുകൂലമായ വിപണി സാഹചര്യത്തിനായി കാത്തിരിക്കുന്നത് നല്ലതാണ്.",
+                mango_advice_up: "മാങ്ങയുടെ വില വർധിച്ചുവരികയാണ്. മികച്ച വില ലഭിക്കാൻ നിങ്ങളുടെ വിളകൾ ഉടൻ വിൽക്കുന്നത് പരിഗണിക്കാവുന്നതാണ്.",
+                mango_advice_down: "മാങ്ങയുടെ വിലയിൽ ഇപ്പോൾ താഴോട്ടുള്ള പ്രവണത കാണിക്കുന്നു. മികച്ച വില ലഭിക്കാൻ വിളകൾ സൂക്ഷിച്ചുവെക്കുകയോ അല്ലെങ്കിൽ സംസ്കരിച്ച ഉൽപ്പന്നങ്ങളാക്കി മാറ്റുകയോ ചെയ്യുന്നത് നല്ലതാണ്.",
+                onion_advice_up: "ഉള്ളി വില വർധിച്ചുവരികയാണ്. പരമാവധി ലാഭം നേടുന്നതിന് നിങ്ങളുടെ വിളവെടുപ്പ് ഇപ്പോൾ വിൽക്കുന്നത് നല്ലതാണ്.",
+                onion_advice_down: "ഉള്ളി വിലയിൽ ഇപ്പോൾ താഴോട്ടുള്ള പ്രവണത കാണിക്കുന്നു. കേടുപാടുകൾ ഒഴിവാക്കാൻ ശരിയായ സംഭരണത്തിൽ ശ്രദ്ധിക്കുകയും വില കൂടുന്നത് വരെ കാത്തിരിക്കുകയും ചെയ്യുക."
+            }
+        };
+
+        const mockData = {
+            weather: [],
+            marketPrices: [
+                { crop: 'Banana', price: 40, trend: 'up', key: 'Banana' },
+                { crop: 'Paddy', price: 28, trend: 'down', key: 'Paddy' },
+                { crop: 'Chilli', price: 65, trend: 'up', key: 'Chilli' },
+                { crop: 'Mango', price: 95, trend: 'up', key: 'Mango' },
+                { crop: 'Onion', price: 35, trend: 'down', key: 'Onion' }
+            ],
+            pests: [
+                { title: 'pest_detected_title', severity: 'pest_detected_severity', advice: 'pest_detected_advice', crop: 'Banana' }
+            ],
+            schemes: [
+                { title: 'scheme1_title', details: 'scheme1_details' },
+                { title: 'scheme2_title', details: 'scheme2_details' }
+            ],
+            queries: [],
+            chatbotQueries: [],
+            communityQueries: [
+                { id: 1, text: "What is the best fertilizer for paddy crops?", author: "Suresh P.", likes: 12, replies: 2 },
+                { id: 2, text: "Can I use neem oil on my banana plants?", author: "Ravi K.", likes: 5, replies: 1 },
+                { id: 3, text: "What are the symptoms of leaf spot disease in chilli plants?", author: "Lakshmi M.", likes: 2, replies: 0 },
+            ],
+            marketTrends: {
+                'Banana': {
+                    day: { prices: [38, 39, 40, 41, 40, 42, 43], trend: 'up' },
+                    month: { prices: [35, 36, 38, 40, 39, 42, 43, 41, 40, 42, 44, 45, 43, 41, 40, 42, 40, 39, 41, 43, 44, 42, 41, 40, 38, 39, 40, 41, 40, 42], trend: 'up' },
+                    year: { prices: [30, 32, 35, 38, 39, 40, 41, 40, 42, 45, 48, 50], trend: 'up' }
+                },
+                'Paddy': {
+                    day: { prices: [30, 29, 28, 28, 27, 26, 25], trend: 'down' },
+                    month: { prices: [32, 31, 30, 29, 28, 27, 26, 25, 26, 27, 28, 29, 30, 31, 30, 29, 28, 27, 26, 25, 24, 25, 26, 27, 28, 29, 28, 27, 26, 25], trend: 'down' },
+                    year: { prices: [25, 26, 28, 30, 32, 30, 29, 28, 27, 26, 25, 24], trend: 'down' }
+                },
+                'Chilli': {
+                    day: { prices: [60, 62, 65, 64, 66, 68, 70], trend: 'up' },
+                    month: { prices: [55, 58, 60, 62, 65, 64, 66, 68, 70, 72, 75, 74, 72, 70, 68, 65, 63, 65, 67, 69, 70, 68, 66, 64, 65, 66, 68, 69, 70, 72], trend: 'up' },
+                    year: { prices: [50, 55, 60, 65, 70, 72, 75, 78, 80, 75, 70, 68], trend: 'up' }
+                },
+                'Mango': {
+                    day: { prices: [90, 92, 95, 94, 96, 98, 100], trend: 'up' },
+                    month: { prices: [85, 88, 90, 92, 95, 96, 98, 100, 99, 97, 95, 93, 91, 89, 87, 85, 83, 85, 87, 89, 91, 93, 95, 96, 97, 98, 99, 100, 98, 96], trend: 'up' },
+                    year: { prices: [80, 85, 90, 95, 100, 98, 95, 90, 85, 80, 75, 70], trend: 'down' }
+                },
+                'Onion': {
+                    day: { prices: [38, 37, 35, 34, 33, 32, 31], trend: 'down' },
+                    month: { prices: [45, 44, 42, 40, 38, 37, 35, 34, 33, 32, 31, 30, 29, 28, 27, 26, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38], trend: 'down' },
+                    year: { prices: [40, 42, 45, 48, 50, 45, 40, 35, 30, 25, 20, 15], trend: 'down' }
+                }
+            }
+        };
+
+        const state = {
+            currentLang: 'en',
+            chatbotLang: 'en',
+            currentPage: 'home-dashboard',
+            farmerName: '',
+            farmerCrop: '',
+            weatherLocation: null,
+            currentMarketCrop: null,
+            currentMarketTimeframe: 'day'
+        };
+
+        const elements = {};
+
+        // Function to update all UI elements with the current language
+        function updateUI() {
+            const lang = state.currentLang;
+            const currentTranslations = translations[lang];
+
+            // Update elements with data-i18n attribute
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (currentTranslations[key]) {
+                    el.innerText = currentTranslations[key];
+                }
+            });
+            // Special handling for welcome greeting and profile
+            elements.welcomeGreeting.innerText = currentTranslations.welcome_greeting + (state.farmerName ? ` ${state.farmerName}!` : '!');
+            if (elements.profileDisplayName) {
+                 elements.profileDisplayName.innerText = currentTranslations.profile_name + (state.farmerName || 'Guest');
+                 elements.profileDisplayCrops.innerText = currentTranslations.profile_crops + (state.farmerCrop || 'Not Set');
+                 elements.profileDisplayLang.innerText = currentTranslations.profile_language + lang.toUpperCase();
+                 elements.profileNameInput.value = state.farmerName;
+                 elements.profileCropInput.value = state.farmerCrop;
+            }
+
+            // Render dynamic content
+            renderWeather();
+            renderMarketPrices();
+            renderPestAlerts();
+            renderGovtSchemes();
+            renderQueryHistory();
+            renderCommunity();
+
+            // Re-render market detail view if it's active
+            if (state.currentPage === 'market-prices' && elements.marketDetailView.style.display !== 'none') {
+                showMarketDetails(state.currentMarketCrop, state.currentMarketTimeframe);
+            }
+        }
+
+        // Function to switch between pages
+        function navigate(targetPage) {
+            document.querySelectorAll('.page-section').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(targetPage).classList.add('active');
+            state.currentPage = targetPage;
+            
+            document.querySelectorAll('.nav-item').forEach(nav => {
+                nav.classList.remove('active');
+            });
+            const targetNav = document.querySelector(`.nav-item[data-target="${targetPage}"]`);
+            if (targetNav) {
+                targetNav.classList.add('active');
+            }
+            if (window.innerWidth >= 768) {
+                document.querySelectorAll('.left-nav-item').forEach(nav => {
+                    nav.classList.remove('active');
+                });
+                const desktopNav = document.querySelector(`.left-nav-item[data-target="${targetPage}"]`);
+                if (desktopNav) {
+                    desktopNav.classList.add('active');
+                }
+            }
+            if (targetPage === 'weather-advisory') {
+                if (state.weatherLocation) {
+                    elements.weatherLocationInput.style.display = 'none';
+                    elements.weatherLocationDisplay.style.display = 'block';
+                    getWeatherFromAPI(state.weatherLocation);
+                } else {
+                    elements.weatherLocationInput.style.display = 'block';
+                    elements.weatherLocationDisplay.style.display = 'none';
+                }
+            }
+        }
+
+        // --- Render Functions for Mock Data ---
+        function renderWeather() {
+            const container = elements.weatherContainer;
+            container.innerHTML = '';
+            if (state.weatherLocation) {
+                elements.weatherLocation.innerText = '📍 ' + state.weatherLocation;
+                if (mockData.weather.length > 0) {
+                    mockData.weather.forEach(dayData => {
+                        const card = document.createElement('div');
+                        card.classList.add('list-card');
+                        card.innerHTML = `
+                            <h3>${dayData.title}</h3>
+                            <p>${dayData.description}</p>
+                        `;
+                        container.appendChild(card);
+                    });
+                } else {
+                    const card = document.createElement('div');
+                    card.classList.add('list-card');
+                    card.innerHTML = `<h3>${translations[state.currentLang].weather_title}</h3><p>No weather data available. Please try again with a different location.</p>`;
+                    container.appendChild(card);
+                }
+            }
+        }
+        function renderMarketPrices() {
+            const tableBody = elements.marketPricesTable;
+            tableBody.innerHTML = '';
+            mockData.marketPrices.forEach(item => {
+                const row = document.createElement('tr');
+                const trendIcon = item.trend === 'up' ? '⬆️' : '⬇️';
+                const trendClass = item.trend === 'up' ? 'rising' : 'falling';
+                row.innerHTML = `
+                    <td>${item.crop}</td>
+                    <td>₹${item.price}</td>
+                    <td><span class="${trendClass}">${trendIcon}</span></td>
+                `;
+                row.style.cursor = 'pointer';
+                row.addEventListener('click', () => {
+                    state.currentMarketCrop = item.key;
+                    showMarketDetails(item.key, state.currentMarketTimeframe);
+                });
+                tableBody.appendChild(row);
+            });
+        }
+        function renderPestAlerts() {
+            const container = elements.pestAlertsContainer;
+            container.innerHTML = '';
+            mockData.pests.forEach(item => {
+                const card = document.createElement('div');
+                card.classList.add('card');
+                card.innerHTML = `
+                    <h3 style="margin-bottom: 5px;">${translations[state.currentLang][item.title]}</h3>
+                    <p style="margin: 0; font-weight: bold;">${translations[state.currentLang][item.severity]}</p>
+                    <p style="margin-top: 10px;">${translations[state.currentLang][item.advice]}</p>
+                `;
+                container.appendChild(card);
+            });
+        }
+        function renderGovtSchemes() {
+            const container = elements.govtSchemesContainer;
+            container.innerHTML = '';
+            mockData.schemes.forEach((scheme, index) => {
+                const card = document.createElement('div');
+                card.classList.add('card');
+                card.style.cursor = 'pointer';
+                card.onclick = () => {
+                    const details = card.querySelector('.scheme-details');
+                    details.style.display = details.style.display === 'block' ? 'none' : 'block';
+                };
+                card.innerHTML = `
+                    <h3 style="margin-bottom: 5px;">📜 ${translations[state.currentLang][scheme.title]}</h3>
+                    <div class="scheme-details" style="display: none; border-top: 1px solid #eee; margin-top: 10px; padding-top: 10px;">
+                        <p>${translations[state.currentLang][scheme.details]}</p>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+        function renderQueryHistory() {
+            const container = elements.queryHistoryContainer;
+            if (!container) return; // Exit if not on profile page
+            container.innerHTML = '';
+            mockData.queries.forEach(query => {
+                const card = document.createElement('div');
+                card.classList.add('card');
+                card.innerHTML = `<p><strong>Q:</strong> ${query.q}</p><p><strong>A:</strong> ${query.a}</p>`;
+                container.appendChild(card);
+            });
+        }
+
+        function renderCommunity() {
+            const container = elements.communityQueriesContainer;
+            container.innerHTML = '';
+            if (mockData.communityQueries.length === 0) {
+                container.innerHTML = `<div class="card"><p style="text-align: center;">${translations[state.currentLang].community_no_queries}</p></div>`;
+            } else {
+                mockData.communityQueries.forEach(query => {
+                    const card = document.createElement('div');
+                    card.classList.add('card');
+                    card.innerHTML = `
+                        <h4 style="margin-top:0;">${query.text}</h4>
+                        <div style="font-size: 0.9em; opacity: 0.7; margin-bottom: 10px;">
+                            <span>${translations[state.currentLang].community_posted_by}: ${query.author}</span><br>
+                        </div>
+                        <div class="community-actions" style="display:flex; justify-content: flex-end; gap: 15px;">
+                            <span class="like-btn" data-query-id="${query.id}" style="cursor:pointer;">👍 ${query.likes}</span>
+                            <span class="reply-btn" data-query-id="${query.id}" style="cursor:pointer;">💬 ${query.replies}</span>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+            }
+
+            // Add event listeners for new buttons
+            document.querySelectorAll('.like-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const queryId = parseInt(e.target.getAttribute('data-query-id'));
+                    const query = mockData.communityQueries.find(q => q.id === queryId);
+                    if (query) {
+                         query.likes++;
+                         renderCommunity(); // Re-render to update count
+                    }
+                });
+            });
+
+            document.querySelectorAll('.reply-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const queryId = parseInt(e.target.getAttribute('data-query-id'));
+                    const replyText = prompt("Enter your reply:");
+                    if (replyText) {
+                         const query = mockData.communityQueries.find(q => q.id === queryId);
+                         if (query) {
+                             query.replies++;
+                             renderCommunity(); // Re-render to update count
+                         }
+                    }
+                });
+            });
+        }
+        
+        // --- Market Price Detail View ---
+        function showMarketDetails(cropKey, timeframe) {
+            elements.marketMainView.style.display = 'none';
+            elements.marketDetailView.style.display = 'block';
+            
+            const cropName = mockData.marketPrices.find(c => c.key === cropKey).crop;
+            elements.marketDetailTitle.innerText = `${cropName} ` + translations[state.currentLang].market_prices_title;
+            
+            const trendData = mockData.marketTrends[cropKey][timeframe];
+            const adviceKey = `${cropKey.toLowerCase()}_advice_${trendData.trend}`;
+            const adviceText = translations[state.currentLang][adviceKey];
+            elements.marketExpertAdvice.innerText = adviceText;
+
+            // Update active state for time frame buttons
+            document.querySelectorAll('.time-frame-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`.time-frame-btn[data-timeframe="${timeframe}"]`).classList.add('active');
+            
+            drawGraph(trendData.prices);
+        }
+        
+        function drawGraph(data) {
+            const canvas = document.getElementById('price-trend-graph');
+            const ctx = canvas.getContext('2d');
+            
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            const padding = 20;
+            const width = canvas.width - 2 * padding;
+            const height = canvas.height - 2 * padding;
+            const maxVal = Math.max(...data);
+            const minVal = Math.min(...data);
+            const range = maxVal - minVal;
+            
+            // Draw axes
+            ctx.beginPath();
+            ctx.strokeStyle = '#ccc';
+            ctx.moveTo(padding, padding);
+            ctx.lineTo(padding, height + padding);
+            ctx.lineTo(width + padding, height + padding);
+            ctx.stroke();
+
+            // Draw line
+            ctx.beginPath();
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = '#2C6B37'; 
+            
+            ctx.moveTo(padding, height + padding - (data[0] - minVal) / range * height);
+            for (let i = 1; i < data.length; i++) {
+                const x = padding + (i / (data.length - 1)) * width;
+                const y = height + padding - (data[i] - minVal) / range * height;
+                ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+            
+            // Draw points
+            for (let i = 0; i < data.length; i++) {
+                const x = padding + (i / (data.length - 1)) * width;
+                const y = height + padding - (data[i] - minVal) / range * height;
+                ctx.beginPath();
+                ctx.arc(x, y, 4, 0, Math.PI * 2);
+                ctx.fillStyle = '#2C6B37';
+                ctx.fill();
+            }
+        }
+        
+        // --- Chat Simulation ---
+        function addMessage(text, type, targetArea, messageClass) {
+            const area = document.getElementById(targetArea);
+            const bubble = document.createElement('div');
+            bubble.classList.add('message-bubble', messageClass);
+            bubble.innerHTML = text + `<span class="chat-timestamp">${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>`;
+            area.appendChild(bubble);
+            area.scrollTop = area.scrollHeight;
+        }
+
+        async function generateChatbotResponse(query, targetArea) {
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+            const isChatbot = targetArea === 'chatbot-chat-area';
+            
+            const prompt = `Act as an AI agricultural assistant for a farmer. Provide concise, helpful advice. The farmer's language is ${isChatbot ? state.chatbotLang : state.currentLang}. The user's query is: ${query}`;
+            
+            const payload = {
+                contents: [{
+                    parts: [{ text: prompt }]
+                }],
+            };
+
+            const fetchOptions = {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            };
+
+            const maxRetries = 3;
+            let responseText = 'Sorry, I couldn\'t fetch a response. Please try again.';
+
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(apiUrl, fetchOptions);
+                    if (!response.ok) {
+                        throw new Error(`API error: ${response.status}`);
+                    }
+                    const result = await response.json();
+                    if (result.candidates && result.candidates.length > 0 && result.candidates[0].content?.parts?.[0]?.text) {
+                        responseText = result.candidates[0].content.parts[0].text;
+                        break;
+                    }
+                } catch (error) {
+                    console.error('Fetch error:', error);
+                    await new Promise(res => setTimeout(res, Math.pow(2, i) * 1000)); // Exponential backoff
+                }
+            }
+
+            addMessage(responseText, 'ai-response', targetArea, isChatbot ? 'chatbot-message-ai' : 'ai-response');
+            if (isChatbot) {
+                mockData.chatbotQueries.push({ q: query, a: responseText });
+            } else {
+                mockData.queries.push({ q: query, a: responseText });
+                renderQueryHistory();
+            }
+        }
+        
+        async function getWeatherFromAPI(location) {
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+            
+            const prompt = `What is the weather in ${location} today and tomorrow? Provide a simple, concise summary for a farmer. Format the response as a JSON array of objects with 'title' and 'description' keys. Example: [{'title': 'Today:', 'description': 'Sunny with a chance of rain.'}, {'title': 'Tomorrow:', 'description': 'Cloudy with high humidity.'}]`;
+            
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                tools: [{ "google_search": {} }],
+            };
+
+            const fetchOptions = {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            };
+
+            elements.weatherContainer.innerHTML = '<h3>Loading weather...</h3>';
+
+            try {
+                const response = await fetch(apiUrl, fetchOptions);
+                const result = await response.json();
+                
+                const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (text) {
+                    try {
+                        const weatherData = JSON.parse(text);
+                        if (Array.isArray(weatherData)) {
+                             mockData.weather = weatherData;
+                        } else {
+                            console.error("API response was not a JSON array:", text);
+                            mockData.weather = [{ title: 'Error', description: 'Failed to get weather data. The API returned an unexpected format.' }];
+                        }
+                    } catch (e) {
+                        console.error("Failed to parse weather JSON:", e, "Raw API response:", text);
+                        mockData.weather = [{ title: 'Error', description: 'Failed to get weather data. Please try again later.' }];
+                    }
+                } else {
+                    console.error("API response text was empty or missing.");
+                    mockData.weather = [{ title: 'Error', description: 'Failed to get weather data. The API returned an empty response.'}];
+                }
+            } catch (error) {
+                console.error("Weather fetch failed:", error);
+                mockData.weather = [{ title: 'Error', description: 'Could not connect to the weather service. Please check your network.'}];
+            } finally {
+                renderWeather();
+            }
+        }
+
+        // --- Event Listeners and Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            elements.splashScreen = document.getElementById('splash');
+            elements.mainApp = document.getElementById('main-app');
+            elements.langSelect = document.getElementById('lang-select');
+            elements.chatbotLangSelect = document.getElementById('chatbot-lang-select');
+            elements.welcomeGreeting = document.querySelector('[data-i18n="welcome_greeting"]');
+            elements.chatArea = document.getElementById('chat-area');
+            elements.chatInput = document.getElementById('chat-input');
+            elements.sendBtn = document.getElementById('send-btn');
+            elements.micBtn = document.getElementById('mic-btn');
+            elements.imageBtn = document.getElementById('image-btn');
+            elements.weatherContainer = document.getElementById('weather-container');
+            elements.weatherLocation = document.getElementById('weather-location');
+            elements.weatherLocationInput = document.getElementById('weather-location-input');
+            elements.weatherLocationDisplay = document.getElementById('weather-location-display');
+            elements.locationInput = document.getElementById('location-input');
+            elements.getWeatherBtn = document.getElementById('get-weather-btn');
+            elements.marketPricesTable = document.getElementById('market-prices-table');
+            elements.pestAlertsContainer = document.getElementById('pest-alerts-container');
+            elements.pestImageInput = document.getElementById('pest-image-input');
+            elements.govtSchemesContainer = document.getElementById('govt-schemes-container');
+            elements.communityQueriesContainer = document.getElementById('community-queries-container');
+            elements.communityAskBtn = document.getElementById('ask-community-btn');
+            elements.askCommunityModal = document.getElementById('ask-community-modal');
+            elements.askCommunityModalCloseBtn = elements.askCommunityModal.querySelector('.close-btn');
+            elements.communityQueryInput = document.getElementById('community-query-input');
+            elements.submitCommunityBtn = document.getElementById('submit-community-btn');
+            elements.profileDisplayName = document.getElementById('profile-display-name');
+            elements.profileDisplayCrops = document.getElementById('profile-display-crops');
+            elements.profileDisplayLang = document.getElementById('profile-display-lang');
+            elements.profileNameInput = document.getElementById('profile-name-input');
+            elements.profileCropInput = document.getElementById('profile-crop-input');
+            elements.saveProfileBtn = document.getElementById('save-profile-btn');
+            elements.queryHistoryContainer = document.getElementById('query-history-container');
+            elements.chatbotIcon = document.getElementById('chatbot-icon');
+            elements.chatbotBox = document.getElementById('chatbot-box');
+            elements.chatbotCloseBtn = document.getElementById('chatbot-close-btn');
+            elements.chatbotChatArea = document.getElementById('chatbot-chat-area');
+            elements.chatbotInput = document.getElementById('chatbot-input');
+            elements.chatbotSendBtn = document.getElementById('chatbot-send-btn');
+            elements.profileModal = document.getElementById('profile-modal');
+            elements.profileModalCloseBtn = elements.profileModal.querySelector('.close-btn');
+            elements.profileBtn = document.getElementById('profile-btn');
+            elements.marketMainView = document.getElementById('market-main-view');
+            elements.marketDetailView = document.getElementById('market-detail-view');
+            elements.marketDetailTitle = document.getElementById('market-detail-title');
+            elements.marketExpertAdvice = document.getElementById('market-expert-advice');
+            elements.backToMarketListBtn = document.getElementById('back-to-market-list');
+            
+            // Populate language selectors
+            const langCodes = ['en', 'hi', 'ml'];
+            langCodes.forEach(code => {
+                const option = document.createElement('option');
+                option.value = code;
+                option.text = translations[code].app_title;
+                elements.langSelect.appendChild(option);
+                
+                const chatbotOption = document.createElement('option');
+                chatbotOption.value = code;
+                chatbotOption.text = translations[code].app_title;
+                elements.chatbotLangSelect.appendChild(chatbotOption);
+            });
+            elements.langSelect.value = state.currentLang;
+            elements.chatbotLangSelect.value = state.chatbotLang;
+            
+            // Initial app load
+            setTimeout(() => {
+                elements.splashScreen.style.display = 'none';
+                elements.mainApp.style.display = 'flex';
+                updateUI();
+                navigate('home-dashboard');
+            }, 2000);
+            
+            // Language change event listeners
+            elements.langSelect.addEventListener('change', (e) => {
+                state.currentLang = e.target.value;
+                updateUI();
+            });
+            elements.chatbotLangSelect.addEventListener('change', (e) => {
+                state.chatbotLang = e.target.value;
+            });
+
+            // Navigation event listeners for both desktop and mobile
+            document.querySelectorAll('[data-target]').forEach(el => {
+                el.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const target = el.getAttribute('data-target');
+                    if(target === 'profile-modal' || target === 'ask-community-modal') {
+                        document.getElementById(target).style.display = 'flex';
+                        updateUI();
+                    } else {
+                        elements.profileModal.style.display = 'none';
+                        elements.askCommunityModal.style.display = 'none';
+                        navigate(target);
+                    }
+                });
+            });
+            
+            // Profile modal listeners
+            if (elements.profileBtn) {
+                elements.profileBtn.addEventListener('click', () => {
+                    elements.profileModal.style.display = 'flex';
+                    updateUI();
+                });
+            }
+            if (elements.profileModalCloseBtn) {
+                elements.profileModalCloseBtn.addEventListener('click', () => {
+                    elements.profileModal.style.display = 'none';
+                });
+            }
+
+            // Ask Community modal listeners
+            elements.communityAskBtn.addEventListener('click', () => {
+                elements.askCommunityModal.style.display = 'flex';
+            });
+            elements.askCommunityModalCloseBtn.addEventListener('click', () => {
+                elements.askCommunityModal.style.display = 'none';
+            });
+            elements.submitCommunityBtn.addEventListener('click', () => {
+                const query = elements.communityQueryInput.value.trim();
+                if (query) {
+                    const newQuery = {
+                        id: mockData.communityQueries.length + 1,
+                        text: query,
+                        author: state.farmerName || 'Anonymous',
+                        likes: 0,
+                        replies: 0
+                    };
+                    mockData.communityQueries.push(newQuery);
+                    elements.communityQueryInput.value = '';
+                    elements.askCommunityModal.style.display = 'none';
+                    updateUI();
+                }
+            });
+
+            window.addEventListener('click', (event) => {
+                if (event.target === elements.profileModal) {
+                    elements.profileModal.style.display = 'none';
+                }
+                if (event.target === elements.askCommunityModal) {
+                    elements.askCommunityModal.style.display = 'none';
+                }
+            });
+            
+            elements.getWeatherBtn.addEventListener('click', () => {
+                const location = elements.locationInput.value.trim();
+                if (location) {
+                    state.weatherLocation = location;
+                    elements.weatherLocationInput.style.display = 'none';
+                    elements.weatherLocationDisplay.style.display = 'block';
+                    getWeatherFromAPI(location);
+                }
+            });
+            
+            elements.backToMarketListBtn.addEventListener('click', () => {
+                elements.marketMainView.style.display = 'block';
+                elements.marketDetailView.style.display = 'none';
+            });
+
+            // Market time frame buttons
+            document.querySelectorAll('.time-frame-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const timeframe = btn.getAttribute('data-timeframe');
+                    state.currentMarketTimeframe = timeframe;
+                    showMarketDetails(state.currentMarketCrop, timeframe);
+                });
+            });
+
+            // Save profile details
+            elements.saveProfileBtn.addEventListener('click', () => {
+                state.farmerName = elements.profileNameInput.value || '';
+                state.farmerCrop = elements.profileCropInput.value || '';
+                updateUI();
+            });
+
+            // Chat input logic
+            elements.sendBtn.addEventListener('click', () => {
+                const query = elements.chatInput.value.trim();
+                if (query) {
+                    addMessage(query, 'farmer-query', 'chat-area', 'farmer-query');
+                    elements.chatInput.value = '';
+                    generateChatbotResponse(query, 'chat-area');
+                }
+            });
+
+            elements.chatInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    elements.sendBtn.click();
+                }
+            });
+
+            elements.micBtn.addEventListener('click', () => {
+                const mockQuery = "Simulating voice input...";
+                addMessage(mockQuery, 'farmer-query', 'chat-area', 'farmer-query');
+                elements.chatInput.value = '';
+                setTimeout(() => {
+                    addMessage("Sorry, the voice input feature is not available in this prototype.", 'ai-response', 'chat-area', 'ai-response');
+                }, 1500);
+            });
+
+            elements.imageBtn.addEventListener('click', (e) => {
+                const mockQuery = "Image uploaded for analysis.";
+                addMessage(mockQuery, 'farmer-query', 'chat-area', 'farmer-query');
+                setTimeout(() => {
+                    addMessage(translations[state.currentLang].pest_detected_title, 'ai-response', 'chat-area', 'ai-response');
+                }, 1500);
+            });
+
+            elements.pestImageInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    addMessage(translations[state.currentLang].upload_image_btn, 'farmer-query', 'chat-area', 'farmer-query');
+                    setTimeout(() => {
+                        const card = document.createElement('div');
+                        card.classList.add('card');
+                        card.innerHTML = `
+                            <h3 style="margin-bottom: 5px;">${translations[state.currentLang].pest_detected_title}</h3>
+                            <p style="margin: 0; font-weight: bold;">${translations[state.currentLang].pest_detected_severity}</p>
+                            <p style="margin-top: 10px;">${translations[state.currentLang].pest_detected_advice}</p>
+                        `;
+                        elements.pestAlertsContainer.innerHTML = '';
+                        elements.pestAlertsContainer.appendChild(card);
+                        navigate('pest-alerts');
+                    }, 1500);
+                }
+            });
+
+            // Chatbot widget logic
+            elements.chatbotIcon.addEventListener('click', () => {
+                elements.chatbotBox.style.display = elements.chatbotBox.style.display === 'flex' ? 'none' : 'flex';
+            });
+            elements.chatbotCloseBtn.addEventListener('click', () => {
+                elements.chatbotBox.style.display = 'none';
+            });
+            elements.chatbotSendBtn.addEventListener('click', () => {
+                const query = elements.chatbotInput.value.trim();
+                if (query) {
+                    addMessage(query, 'user-query', 'chatbot-chat-area', 'chatbot-message-user');
+                    elements.chatbotInput.value = '';
+                    generateChatbotResponse(query, 'chatbot-chat-area');
+                }
+            });
+            elements.chatbotInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    elements.chatbotSendBtn.click();
+                }
+            });
+            
+        });
+    </script>
+</body>
+</html>
